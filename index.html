@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 АСТРА — Поиск клиентов</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@300;400;600&display=swap');
+:root{--cyan:#00e5ff;--green:#00ff88;--dark:#020b18;--card-bg:rgba(0,20,40,0.88);--border:rgba(0,229,255,0.22);--yellow:#ffd54f;--red:#ff5252;--orange:#ff9800;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--dark);font-family:'Rajdhani',sans-serif;color:#c8eeff;min-height:100vh;overflow-x:hidden;}
+#stars-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.nebula{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;}
+.n1{width:700px;height:700px;background:radial-gradient(circle,#00e5ff,transparent);top:-250px;right:-250px;opacity:.05;}
+.n2{width:600px;height:600px;background:radial-gradient(circle,#00ff88,transparent);bottom:-150px;left:-200px;opacity:.05;}
+.n3{width:350px;height:350px;background:radial-gradient(circle,#7c4dff,transparent);top:45%;left:42%;opacity:.03;}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:28px 18px 70px;}
+.header{text-align:center;margin-bottom:32px;}
+.badge{display:inline-block;background:linear-gradient(135deg,rgba(0,229,255,.13),rgba(0,255,136,.08));border:1px solid var(--border);border-radius:4px;padding:3px 12px;font-size:10px;letter-spacing:3px;color:var(--cyan);margin-bottom:10px;text-transform:uppercase;font-family:'Orbitron',monospace;}
+h1{font-family:'Orbitron',monospace;font-size:clamp(22px,4.5vw,40px);font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:2px;margin-bottom:6px;}
+.subtitle{color:rgba(200,238,255,.45);font-size:13px;letter-spacing:1px;}
+.urgent-bar{display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;}
+.urgent-btn{flex:1;min-width:150px;padding:12px 16px;border-radius:10px;border:1px solid;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;transition:all .25s;text-align:left;background:transparent;display:flex;align-items:center;gap:10px;}
+.urgent-btn .u-count{font-family:'Orbitron',monospace;font-size:20px;font-weight:700;}
+.urgent-btn .u-label{font-size:12px;opacity:.8;line-height:1.2;}
+.ub-today{border-color:rgba(255,82,82,.4);color:#ff5252;}
+.ub-today:hover,.ub-today.active{background:rgba(255,82,82,.12);border-color:#ff5252;box-shadow:0 0 20px rgba(255,82,82,.2);}
+.ub-week{border-color:rgba(255,152,0,.4);color:var(--orange);}
+.ub-week:hover,.ub-week.active{background:rgba(255,152,0,.12);border-color:var(--orange);box-shadow:0 0 20px rgba(255,152,0,.2);}
+.ub-month{border-color:rgba(0,229,255,.35);color:var(--cyan);}
+.ub-month:hover,.ub-month.active{background:rgba(0,229,255,.1);border-color:var(--cyan);box-shadow:0 0 20px rgba(0,229,255,.15);}
+.ub-all{border-color:rgba(0,255,136,.3);color:var(--green);}
+.ub-all:hover,.ub-all.active{background:rgba(0,255,136,.08);border-color:var(--green);}
+.search-panel{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:18px;backdrop-filter:blur(20px);box-shadow:0 0 40px rgba(0,229,255,.07);position:relative;overflow:hidden;}
+.search-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),var(--green),transparent);}
+.search-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px;}
+.field-group{display:flex;flex-direction:column;gap:5px;}
+label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);font-family:'Orbitron',monospace;font-weight:400;}
+input[type=text]{background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.18);border-radius:8px;padding:10px 12px;color:#e0f7ff;font-family:'Rajdhani',sans-serif;font-size:14px;transition:all .3s;outline:none;width:100%;}
+input::placeholder{color:rgba(200,238,255,.28);}
+input:focus{border-color:var(--cyan);background:rgba(0,229,255,.09);box-shadow:0 0 18px rgba(0,229,255,.13);}
+.search-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.btn{padding:10px 22px;border-radius:8px;border:none;cursor:pointer;font-family:'Orbitron',monospace;font-size:11px;font-weight:600;letter-spacing:1px;transition:all .3s;text-transform:uppercase;}
+.btn-secondary{background:transparent;border:1px solid rgba(0,229,255,.28);color:var(--cyan);}
+.btn-secondary:hover{border-color:var(--cyan);background:rgba(0,229,255,.08);}
+.btn-export{background:transparent;border:1px solid rgba(255,213,79,.28);color:#ffd54f;}
+.btn-export:hover{border-color:#ffd54f;background:rgba(255,213,79,.08);}
+.toolbar{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.stats-bar{display:flex;align-items:center;gap:14px;padding:10px 16px;background:rgba(0,20,40,.6);border:1px solid var(--border);border-radius:10px;flex-wrap:wrap;flex:1;}
+.stat{display:flex;align-items:center;gap:6px;font-size:12px;}
+.stat-num{font-family:'Orbitron',monospace;font-size:16px;color:var(--green);font-weight:600;}
+.stat-label{color:rgba(200,238,255,.45);}
+.sdiv{width:1px;height:20px;background:var(--border);}
+.view-toggle{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.vt-btn{padding:9px 14px;background:transparent;border:none;cursor:pointer;color:rgba(200,238,255,.5);font-size:16px;transition:all .2s;}
+.vt-btn.active{background:rgba(0,229,255,.15);color:var(--cyan);}
+.sort-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+.sort-label{font-size:10px;letter-spacing:1px;color:rgba(200,238,255,.4);text-transform:uppercase;font-family:'Orbitron',monospace;}
+.sort-btn{padding:6px 12px;border-radius:6px;border:1px solid rgba(0,229,255,.2);background:transparent;color:rgba(200,238,255,.6);font-size:12px;font-family:'Rajdhani',sans-serif;cursor:pointer;transition:all .2s;}
+.sort-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,.08);}
+.sort-btn:hover{border-color:rgba(0,229,255,.4);color:#c8eeff;}
+.results-header{font-family:'Orbitron',monospace;font-size:11px;color:rgba(0,229,255,.55);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.results-header::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;}
+.client-card{background:var(--card-bg);border:1px solid var(--border);border-radius:13px;padding:18px 20px;backdrop-filter:blur(20px);transition:all .3s;position:relative;overflow:hidden;animation:cardIn .35s ease both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.client-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0;transition:opacity .3s;}
+.client-card:hover{border-color:rgba(0,229,255,.38);transform:translateY(-2px);box-shadow:0 10px 36px rgba(0,229,255,.1);}
+.client-card:hover::before{opacity:1;}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:8px;}
+.client-name{font-size:16px;font-weight:600;color:#e8f8ff;line-height:1.3;flex:1;}
+.policy-badge{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.22);border-radius:5px;padding:3px 8px;font-size:9px;font-family:'Orbitron',monospace;color:var(--green);white-space:nowrap;letter-spacing:.5px;}
+.card-info{display:flex;flex-direction:column;gap:9px;}
+.info-row{display:flex;align-items:center;gap:9px;}
+.info-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.icon-phone{background:rgba(0,229,255,.1);}
+.icon-date{background:rgba(0,255,136,.08);}
+.icon-amount{background:rgba(255,196,0,.09);}
+.info-content{flex:1;}
+.info-label{font-size:9px;color:rgba(200,238,255,.38);text-transform:uppercase;letter-spacing:1px;margin-bottom:1px;}
+.info-value{font-size:13px;color:#caeeff;font-weight:500;}
+.phone-row{display:flex;align-items:center;gap:6px;}
+.phone-text{font-size:13px;color:#caeeff;font-weight:500;flex:1;}
+.action-btns{display:flex;gap:5px;}
+.action-btn{width:28px;height:28px;border-radius:6px;border:1px solid;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .22s;text-decoration:none;font-size:13px;background:transparent;}
+.btn-call{border-color:rgba(0,229,255,.3);background:rgba(0,229,255,.07);color:var(--cyan);}
+.btn-call:hover{background:rgba(0,229,255,.2);border-color:var(--cyan);transform:scale(1.12);box-shadow:0 0 12px rgba(0,229,255,.35);}
+.btn-tg{border-color:rgba(41,182,246,.3);background:rgba(41,182,246,.07);color:#29b6f6;}
+.btn-tg:hover{background:rgba(41,182,246,.2);border-color:#29b6f6;transform:scale(1.12);}
+.btn-copy{border-color:rgba(0,255,136,.25);background:rgba(0,255,136,.06);color:var(--green);}
+.btn-copy:hover{background:rgba(0,255,136,.18);border-color:var(--green);transform:scale(1.12);}
+.amount-value{font-size:15px;font-weight:600;color:var(--yellow);font-family:'Orbitron',monospace;}
+.days-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid;margin-left:6px;vertical-align:middle;}
+.days-past{background:rgba(255,82,82,.12);border-color:rgba(255,82,82,.35);color:#ff5252;}
+.days-today{background:rgba(255,82,82,.2);border-color:#ff5252;color:#ff5252;}
+.days-soon{background:rgba(255,152,0,.12);border-color:rgba(255,152,0,.35);color:var(--orange);}
+.days-ok{background:rgba(0,255,136,.08);border-color:rgba(0,255,136,.25);color:var(--green);}
+.status-row{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,229,255,.1);}
+.status-btn{flex:1;padding:6px 8px;border-radius:7px;border:1px solid;background:transparent;cursor:pointer;font-size:11px;font-family:'Rajdhani',sans-serif;font-weight:600;transition:all .2s;letter-spacing:.5px;}
+.sb-done{border-color:rgba(0,255,136,.25);color:rgba(0,255,136,.6);}
+.sb-done.active{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.1);}
+.sb-call{border-color:rgba(255,152,0,.25);color:rgba(255,152,0,.6);}
+.sb-call.active{border-color:var(--orange);color:var(--orange);background:rgba(255,152,0,.1);}
+.client-card.status-done{border-color:rgba(0,255,136,.3);background:rgba(0,255,136,.04);}
+.client-card.status-callback{border-color:rgba(255,152,0,.3);background:rgba(255,152,0,.04);}
+.results-table{width:100%;border-collapse:collapse;}
+.results-table th{padding:10px 12px;text-align:left;font-family:'Orbitron',monospace;font-size:9px;letter-spacing:1.5px;color:var(--cyan);text-transform:uppercase;border-bottom:1px solid var(--border);cursor:pointer;user-select:none;white-space:nowrap;background:rgba(0,20,40,.5);}
+.results-table th:hover{color:#fff;}
+.results-table th.sorted{color:var(--green);}
+.results-table td{padding:9px 12px;border-bottom:1px solid rgba(0,229,255,.06);font-size:13px;vertical-align:middle;}
+.results-table tr:hover td{background:rgba(0,229,255,.04);}
+.results-table tr.status-done td{background:rgba(0,255,136,.03);}
+.results-table tr.status-callback td{background:rgba(255,152,0,.04);}
+.t-name{font-weight:600;color:#e8f8ff;min-width:180px;}
+.t-policy{font-size:10px;font-family:'Orbitron',monospace;color:var(--green);white-space:nowrap;}
+.t-phone{color:#caeeff;white-space:nowrap;}
+.t-amount{font-family:'Orbitron',monospace;color:var(--yellow);font-size:12px;white-space:nowrap;}
+.t-actions{display:flex;gap:5px;align-items:center;}
+.ts-btn{padding:4px 8px;border-radius:5px;border:1px solid;background:transparent;cursor:pointer;font-size:10px;font-family:'Rajdhani',sans-serif;font-weight:600;transition:all .18s;white-space:nowrap;}
+.ts-done{border-color:rgba(0,255,136,.25);color:rgba(0,255,136,.6);}
+.ts-done.active{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.1);}
+.ts-call{border-color:rgba(255,152,0,.25);color:rgba(255,152,0,.6);}
+.ts-call.active{border-color:var(--orange);color:var(--orange);background:rgba(255,152,0,.1);}
+.pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:24px;flex-wrap:wrap;}
+.page-btn{min-width:36px;height:36px;padding:0 8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:rgba(200,238,255,.6);font-family:'Orbitron',monospace;font-size:12px;cursor:pointer;transition:all .2s;}
+.page-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.page-btn.active{border-color:var(--cyan);background:rgba(0,229,255,.15);color:var(--cyan);}
+.page-btn:disabled{opacity:.3;cursor:not-allowed;}
+.page-info{font-size:11px;color:rgba(200,238,255,.4);font-family:'Orbitron',monospace;letter-spacing:1px;}
+.empty-state{text-align:center;padding:50px 20px;color:rgba(200,238,255,.3);}
+.empty-icon{font-size:44px;margin-bottom:14px;}
+.empty-title{font-family:'Orbitron',monospace;font-size:14px;margin-bottom:6px;color:rgba(0,229,255,.35);}
+.toast{position:fixed;bottom:30px;right:30px;background:rgba(0,255,136,.15);border:1px solid var(--green);color:var(--green);padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:999;pointer-events:none;animation:toastIn .3s ease;}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.highlight{background:rgba(0,229,255,.25);border-radius:2px;padding:0 1px;}
+.tbl-wrap{overflow-x:auto;animation:cardIn .3s ease;}
+</style>
+</head>
+<body>
+<canvas id="stars-canvas"></canvas>
+<div class="nebula n1"></div><div class="nebula n2"></div><div class="nebula n3"></div>
+<div class="wrap">
+  <div class="header">
+    <div class="badge">🛸 АСТРА ВОЛГА — ИП Ананьев Степан</div>
+    <h1>БАЗА КЛИЕНТОВ</h1>
+    <div class="subtitle">Система управления страховыми полисами · ЧУЛЫМ ПРОЛОНГАЦИЯ</div>
+  </div>
+
+  <div class="urgent-bar">
+    <button class="urgent-btn ub-today" onclick="urgentFilter('today')" id="ub-today">
+      <span class="u-count" id="cnt-today">0</span>
+      <div class="u-label">Истекает<br>сегодня 🔴</div>
+    </button>
+    <button class="urgent-btn ub-week" onclick="urgentFilter('week')" id="ub-week">
+      <span class="u-count" id="cnt-week">0</span>
+      <div class="u-label">Ближайшие<br>7 дней 🟠</div>
+    </button>
+    <button class="urgent-btn ub-month" onclick="urgentFilter('month')" id="ub-month">
+      <span class="u-count" id="cnt-month">0</span>
+      <div class="u-label">Ближайшие<br>30 дней 🔵</div>
+    </button>
+    <button class="urgent-btn ub-all" onclick="urgentFilter('all')" id="ub-all">
+      <span class="u-count" id="cnt-all">0</span>
+      <div class="u-label">Все<br>клиенты 🟢</div>
+    </button>
+  </div>
+
+  <div class="search-panel">
+    <div class="search-grid">
+      <div class="field-group">
+        <label>🔖 Номер полиса</label>
+        <input type="text" id="s-policy" placeholder="ТТТ7072..." oninput="resetPage();search()">
+      </div>
+      <div class="field-group">
+        <label>👤 ФИО клиента</label>
+        <input type="text" id="s-name" placeholder="Иванов Иван..." oninput="resetPage();search()">
+      </div>
+      <div class="field-group">
+        <label>📞 Телефон (любой формат)</label>
+        <input type="text" id="s-phone" placeholder="913, 7913, +7913..." oninput="resetPage();search()">
+      </div>
+      <div class="field-group">
+        <label>📅 Дата — с</label>
+        <input type="text" id="s-date-from" placeholder="ДД.ММ.ГГГГ" oninput="resetPage();search()" maxlength="10">
+      </div>
+      <div class="field-group">
+        <label>📅 Дата — по</label>
+        <input type="text" id="s-date-to" placeholder="ДД.ММ.ГГГГ" oninput="resetPage();search()" maxlength="10">
+      </div>
+    </div>
+    <div class="search-actions">
+      <button class="btn btn-secondary" onclick="clearAll()">✕ Сбросить</button>
+      <button class="btn btn-export" onclick="exportFound()">⬇ Экспорт CSV</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="stats-bar">
+      <div class="stat"><span class="stat-num" id="total-count">221</span><span class="stat-label">всего</span></div>
+      <div class="sdiv"></div>
+      <div class="stat"><span class="stat-num" id="found-count">0</span><span class="stat-label">найдено</span></div>
+      <div class="sdiv"></div>
+      <div class="stat"><span class="stat-num" id="sum-found" style="font-size:13px">—</span><span class="stat-label">сумма ₽</span></div>
+      <div class="sdiv"></div>
+      <div class="stat"><span class="stat-num" id="done-count" style="color:var(--green)">0</span><span class="stat-label">✓ обработано</span></div>
+      <div class="sdiv"></div>
+      <div class="stat"><span class="stat-num" id="call-count" style="color:var(--orange)">0</span><span class="stat-label">📞 перезвонить</span></div>
+    </div>
+    <div class="view-toggle">
+      <button class="vt-btn active" id="vt-cards" onclick="setView('cards')" title="Карточки">⊞</button>
+      <button class="vt-btn" id="vt-table" onclick="setView('table')" title="Таблица">≡</button>
+    </div>
+  </div>
+
+  <div class="sort-bar">
+    <span class="sort-label">Сортировка:</span>
+    <button class="sort-btn active" id="sb-date" onclick="setSort('date')">📅 Дата <span id="arr-date">↑</span></button>
+    <button class="sort-btn" id="sb-name" onclick="setSort('name')">👤 ФИО <span id="arr-name">↑</span></button>
+    <button class="sort-btn" id="sb-amount" onclick="setSort('amount')">💰 Сумма <span id="arr-amount">↓</span></button>
+    <button class="sort-btn" id="sb-days" onclick="setSort('days')">⏳ Дней <span id="arr-days">↑</span></button>
+  </div>
+
+  <div class="results-header" id="results-label">▸ ВВЕДИТЕ ПАРАМЕТР ИЛИ ВЫБЕРИТЕ ФИЛЬТР</div>
+  <div id="results"></div>
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<script>
+const DATA = [{"policy":"ТТТ7072035596","name":"Тимергазин Вадим Ахматович","phone":"+7 (923) 119-33-63","date":"10.01.2026","amount":"4250"},{"policy":"ТТТ7071918092","name":"Капищенко Анатолий Александрович","phone":"+7 (913) 702-11-93","date":"11.01.2026","amount":"3450"},{"policy":"ТТТ7072107445","name":"Мадера Николай Степанович","phone":"+7 (953) 790-21-67","date":"11.01.2026","amount":"4500"},{"policy":"ТТТ7072543212","name":"Антонов Игорь Степанович","phone":"+7 (913) 371-00-38","date":"11.01.2026","amount":"2720.65"},{"policy":"ТТТ7072043667","name":"Соловей Сергей Иванович","phone":"+7 (913) 392-50-44","date":"12.01.2026","amount":"3710"},{"policy":"ТТТ7072016267","name":"Свирин Сергей Георгиевич","phone":"+7 (913) 473-47-35","date":"13.01.2026","amount":"3550"},{"policy":"ТТТ7072239581","name":"Левченко Сергей Викторович","phone":"+7 (913) 755-19-92","date":"14.01.2026","amount":"3300"},{"policy":"ТТТ7072321356","name":"Макушенко Сергей Николаевич","phone":"+7 (913) 009-40-78","date":"15.01.2026","amount":"3600"},{"policy":"ТТТ7072664910","name":"Хмелевский Вячеслав Анатольевич","phone":"+7 (905) 932-38-47","date":"16.01.2026","amount":"2566.22"},{"policy":"ТТТ7072414557","name":"Кооп Максим Яковлевич","phone":"+7 (913) 383-84-34","date":"16.01.2026","amount":"4800"},{"policy":"ТТТ7072421358","name":"Кооп Татьяна Викторовна","phone":"+7 (913) 383-84-34","date":"16.01.2026","amount":"4860"},{"policy":"ТТТ7072264030","name":"Кочетов Владимир Михайлович","phone":"+7 (953) 779-82-11","date":"17.01.2026","amount":"3200"},{"policy":"ТТТ7072468479","name":"Тауташев Отелбай Сейсембаевич","phone":"+7 (923) 119-99-26","date":"17.01.2026","amount":"5200"},{"policy":"ТТТ7072492786","name":"Степура Александр Степанович","phone":"+7 (913) 471-63-93","date":"17.01.2026","amount":"4060"},{"policy":"ТТТ7072317874","name":"Маркитан Владимир Викторович","phone":"+7 (951) 398-37-36","date":"19.01.2026","amount":"4350"},{"policy":"ТТТ7072258827","name":"Швейгерт Александр Викторович","phone":"+7 (913) 749-71-88","date":"20.01.2026","amount":"4450"},{"policy":"ТТТ7072485400","name":"Скорупич Евгений Борисович","phone":"+7 (993) 000-19-32","date":"21.01.2026","amount":"6300"},{"policy":"ТТТ7072664564","name":"Петровский Евгений Владимирович","phone":"+7 (913) 711-78-52","date":"22.01.2026","amount":"4000"},{"policy":"ТТТ7070255373","name":"Тевлюков Александр Александрович","phone":"+7 (953) 883-13-40","date":"23.01.2026","amount":"4100"},{"policy":"ТТТ7072489038","name":"Кондратьев Александр Петрович","phone":"+7 (983) 135-49-79","date":"24.01.2026","amount":"3450"},{"policy":"ТТТ7072806289","name":"Колесников Сергей Александрович","phone":"+7 (983) 051-72-78","date":"24.01.2026","amount":"4000"},{"policy":"ТТТ7072808493","name":"Саенко Надежда Григорьевна","phone":"+7 (913) 738-16-84","date":"24.01.2026","amount":"3500"},{"policy":"ТТТ7072901299","name":"Трунов Евгений Юрьевич","phone":"+7 (983) 302-97-97","date":"24.01.2026","amount":"3950"},{"policy":"ТТТ7072663861","name":"Кочубеев Юрий Иванович","phone":"+7 (913) 473-47-35","date":"25.01.2026","amount":"11154.89"},{"policy":"ТТТ7072877524","name":"Егоров Юрий Игнатьевич","phone":"+7 (913) 981-19-09","date":"25.01.2026","amount":"3200"},{"policy":"ТТТ7072807037","name":"Хмелев Анатолий Анатольевич","phone":"+7 (913) 737-08-25","date":"26.01.2026","amount":"3200"},{"policy":"ТТТ7072874056","name":"Агапов Владимир Филиппович","phone":"+7 (913) 713-26-24","date":"26.01.2026","amount":"4800"},{"policy":"ТТТ7072937053","name":"Хаховка Александр Анатольевич","phone":"+7 (952) 913-50-23","date":"27.01.2026","amount":"4200"},{"policy":"ТТТ7072999500","name":"Волков Виктор Александрович","phone":"+7 (913) 717-00-14","date":"27.01.2026","amount":"4100"},{"policy":"ТТТ7071407579","name":"Екимов Сергей Юрьевич","phone":"+7 (913) 464-33-76","date":"28.01.2026","amount":"4100"},{"policy":"ТТТ7073055889","name":"Евстефеев Сергей Владимирович","phone":"+7 (953) 794-45-62","date":"28.01.2026","amount":"4250"},{"policy":"ТТТ7073056129","name":"Лушков Александр Иванович","phone":"+7 (905) 955-00-16","date":"28.01.2026","amount":"3200"},{"policy":"ТТТ7073081308","name":"Палкин Владимир Александрович","phone":"+7 (913) 207-22-63","date":"28.01.2026","amount":"3000"},{"policy":"ТТТ7072824136","name":"Хоткевич Сергей Николаевич","phone":"+7 (951) 383-89-13","date":"29.01.2026","amount":"4980"},{"policy":"ТТТ7073130190","name":"Середа Сергей Борисович","phone":"+7 (953) 766-68-44","date":"29.01.2026","amount":"6320"},{"policy":"ТТТ7073123964","name":"Кочубеев Юрий Иванович","phone":"+7 (913) 922-43-59","date":"30.01.2026","amount":"3500"},{"policy":"ТТТ7073186149","name":"Додукалова Дарья Евгеньевна","phone":"+7 (913) 947-15-97","date":"30.01.2026","amount":"4800"},{"policy":"ТТТ7073312637","name":"Жиронкин Андрей Владимирович","phone":"+7 (953) 775-26-52","date":"01.02.2026","amount":"3550"},{"policy":"ТТТ7073280109","name":"Еремеев Павел Валерьевич","phone":"+7 (923) 112-82-68","date":"02.02.2026","amount":"6670"},{"policy":"ТТТ7088702239","name":"Носенко Александр Владимирович","phone":"+7 (952) 930-70-42","date":"03.02.2026","amount":"2525.73"},{"policy":"ТТТ7073057030","name":"Чубченко Дмитрий Владимирович","phone":"+7 (996) 546-52-02","date":"04.02.2026","amount":"4350"},{"policy":"ТТТ7073428284","name":"Петухов Сергей Николаевич","phone":"+7 (913) 005-11-85","date":"04.02.2026","amount":"6500"},{"policy":"ТТТ7073428725","name":"Петюлин Владимир Александрович","phone":"+7 (913) 734-76-21","date":"04.02.2026","amount":"4300"},{"policy":"ТТТ7073432120","name":"Черняков Анатолий Владимирович","phone":"+7 (983) 126-43-11","date":"04.02.2026","amount":"3400"},{"policy":"ТТТ7073251612","name":"Дубовский Михаил Алексеевич","phone":"+7 (952) 908-67-95","date":"06.02.2026","amount":"3200"},{"policy":"ТТТ7073427137","name":"Вербицкий Александр Иванович","phone":"+7 (913) 205-28-75","date":"06.02.2026","amount":"4750"},{"policy":"ТТТ7073565526","name":"Дамм Сергей Александрович","phone":"+7 (909) 533-23-98","date":"06.02.2026","amount":"4780"},{"policy":"ТТТ7073627410","name":"Пальчиков Евгений Александрович","phone":"+7 (913) 718-07-60","date":"07.02.2026","amount":"4500"},{"policy":"ТТТ7073666291","name":"Щепетинова Светлана Степановна","phone":"+7 (913) 064-77-73","date":"08.02.2026","amount":"7850"},{"policy":"ТТТ7073138182","name":"Боленков Юрий Николаевич","phone":"+7 (960) 781-92-49","date":"08.02.2026","amount":"3450"},{"policy":"ТТТ7073578295","name":"Мозуль Светлана Константиновна","phone":"+7 (913) 472-19-40","date":"08.02.2026","amount":"3700"},{"policy":"ТТТ7073426707","name":"Бигдай Александр Викторович","phone":"+7 (913) 476-04-27","date":"09.02.2026","amount":"7600"},{"policy":"ТТТ7073448057","name":"Алехин Максим Алексеевич","phone":"+7 (983) 315-01-41","date":"09.02.2026","amount":"8200"},{"policy":"ТТТ7073640523","name":"Степаненко Евгений Александрович","phone":"+7 (913) 009-67-02","date":"10.02.2026","amount":"3450"},{"policy":"ТТТ7073564271","name":"Чепуштанов Александр Николаевич","phone":"+7 (913) 002-98-67","date":"12.02.2026","amount":"3550"},{"policy":"ТТТ7073689261","name":"Куимов Евгений Геннадьевич","phone":"+7 (983) 126-45-22","date":"12.02.2026","amount":"6550"},{"policy":"ТТТ7073056307","name":"Матюхина Елена Фёдоровна","phone":"+7 (913) 060-02-01","date":"13.02.2026","amount":"6100"},{"policy":"ТТТ7073885826","name":"Одиница Сергей Васильевич","phone":"+7 (913) 395-14-82","date":"13.02.2026","amount":"3200"},{"policy":"ТТТ7073886453","name":"Карпинский Александр Николаевич","phone":"+7 (903) 906-49-35","date":"13.02.2026","amount":"5750"},{"policy":"ТТТ7073809995","name":"Верхотуров Геннадий Афанасьевич","phone":"+7 (913) 780-85-63","date":"14.02.2026","amount":"1970"},{"policy":"ТТТ7074030973","name":"Павлов Вячеслав Владимирович","phone":"+7 (923) 158-10-70","date":"14.02.2026","amount":"5400.51"},{"policy":"ТТТ7074037739","name":"Гауцель Александр Викторович","phone":"+7 (952) 929-20-67","date":"14.02.2026","amount":"3450"},{"policy":"ТТТ7073883413","name":"Сочивкин Александр Сергеевич","phone":"+7 (913) 895-52-39","date":"15.02.2026","amount":"3100"},{"policy":"ТТТ7073883500","name":"Сочивкин Александр Сергеевич","phone":"+7 (913) 895-52-39","date":"15.02.2026","amount":"3800"},{"policy":"ТТТ7074017629","name":"Маутер Владимир Рудольфович","phone":"+7 (913) 750-67-84","date":"15.02.2026","amount":"4000"},{"policy":"ТТТ7073886111","name":"Кулаков Александр Владимирович","phone":"+7 (913) 754-20-24","date":"16.02.2026","amount":"4900"},{"policy":"ТТТ7074045020","name":"Кочанова Татьяна Николаевна","phone":"+7 (913) 944-69-45","date":"16.02.2026","amount":"3800"},{"policy":"ТТТ7079976075","name":"Мемикенов Молдабай Ислямович","phone":"+7 (913) 473-33-10","date":"16.02.2026","amount":"4865.01"},{"policy":"ТТТ7073887481","name":"Кондраков Сергей Юрьевич","phone":"+7 (913) 743-97-86","date":"17.02.2026","amount":"3450"},{"policy":"ТТТ7073952227","name":"Курылёв Василий Васильевич","phone":"+7 (913) 925-88-79","date":"17.02.2026","amount":"4500"},{"policy":"ТТТ7073812198","name":"Воронов Алексей Севостьянович","phone":"+7 (983) 307-58-93","date":"17.02.2026","amount":"3450"},{"policy":"ТТТ7073887003","name":"Марков Сергей Николаевич","phone":"+7 (913) 738-51-24","date":"18.02.2026","amount":"3950"},{"policy":"ТТТ7074201104","name":"Алексеев Александр Яковлевич","phone":"+7 (913) 470-81-24","date":"18.02.2026","amount":"3200"},{"policy":"3305Е275424-25","name":"Гукун Евгений Юрьевич","phone":"+7 (953) 878-43-32","date":"18.02.2026","amount":"556.8"},{"policy":"ТТТ7073882504","name":"Денисов Сергей Николаевич","phone":"+7 (952) 929-45-41","date":"18.02.2026","amount":"3200"},{"policy":"ТТТ7074083887","name":"Лапаткин Юрий Леонидович","phone":"+7 (913) 201-36-69","date":"19.02.2026","amount":"4100"},{"policy":"ТТТ7074201324","name":"Лунёв Александр Сергеевич","phone":"+7 (913) 757-53-36","date":"19.02.2026","amount":"4750"},{"policy":"ТТТ7074085469","name":"Обухов Алексей Владимирович","phone":"+7 (962) 840-73-42","date":"20.02.2026","amount":"6260"},{"policy":"ТТТ7074083924","name":"Морозов Вадим Анатольевич","phone":"+7 (913) 945-58-13","date":"20.02.2026","amount":"3450"},{"policy":"ТТТ7074201503","name":"Воробьев Василий Вячеславович","phone":"+7 (996) 376-24-08","date":"20.02.2026","amount":"6100"},{"policy":"ТТТ7074277274","name":"Назаренко Людмила Сергеевна","phone":"+7 (953) 785-50-44","date":"20.02.2026","amount":"3430"},{"policy":"ТТТ7074325094","name":"Гатилов Александр Александрович","phone":"+7 (952) 902-01-31","date":"20.02.2026","amount":"5200.2"},{"policy":"ТТТ7079440292","name":"Перехожев Юрий Николаевич","phone":"+7 (913) 005-96-80","date":"21.02.2026","amount":"2776.39"},{"policy":"ТТТ7074201912","name":"Караблин Денис Владимирович","phone":"+7 (961) 875-62-83","date":"21.02.2026","amount":"4000"},{"policy":"ТТТ7074394626","name":"Семенюк Владимир Николаевич","phone":"+7 (923) 601-65-79","date":"21.02.2026","amount":"3700"},{"policy":"3305Е277574-25","name":"Гнусаева Анастасия Викторовна","phone":"+7 (991) 505-26-39","date":"21.02.2026","amount":"504"},{"policy":"ТТТ7074020271","name":"Захаров Александр Михайлович","phone":"+7 (913) 204-00-48","date":"22.02.2026","amount":"6500"},{"policy":"ТТТ7074084547","name":"Редкачёв Алексей Николаевич","phone":"+7 (983) 307-87-61","date":"22.02.2026","amount":"6050"},{"policy":"ТТТ7074386392","name":"Соколов Сергей Николаевич","phone":"+7 (913) 793-42-30","date":"22.02.2026","amount":"5400"},{"policy":"ТТТ7073689100","name":"Арчибасова Алла Викторовна","phone":"+7 (913) 014-37-21","date":"22.02.2026","amount":"7000"},{"policy":"ТТТ7085740656","name":"Репетюк Валентин Александрович","phone":"+7 (913) 722-91-11","date":"22.02.2026","amount":"2566.86"},{"policy":"ТТТ7074084927","name":"Драница Александр Владимирович","phone":"+7 (913) 474-57-42","date":"24.02.2026","amount":"3600"},{"policy":"ТТТ7074268764","name":"Дебелый Анатолий Владимирович","phone":"+7 (951) 384-46-43","date":"24.02.2026","amount":"3600"},{"policy":"ТТТ7074328269","name":"Иванов Василий Николаевич","phone":"+7 (952) 912-17-72","date":"24.02.2026","amount":"4100"},{"policy":"ТТТ7074279067","name":"Никитин Евгений Николаевич","phone":"+7 (952) 924-91-34","date":"25.02.2026","amount":"3850"},{"policy":"ТТТ7074533763","name":"Соловьев Виктор Владимирович","phone":"+7 (913) 944-54-65","date":"25.02.2026","amount":"4100"},{"policy":"ТТТ7074535183","name":"Автономова Тамара Алексеевна","phone":"+7 (913) 391-27-05","date":"25.02.2026","amount":"3350"},{"policy":"ТТТ7074407347","name":"Белышев Анатолий Григорьевич","phone":"+7 (913) 018-63-92","date":"26.02.2026","amount":"3350"},{"policy":"ТТТ7074568451","name":"Гейко Любовь Михайловна","phone":"+7 (913) 712-10-09","date":"26.02.2026","amount":"4450"},{"policy":"ТТТ7073908442","name":"Маренков Виктор Степанович","phone":"+7 (913) 206-88-33","date":"27.02.2026","amount":"3500"},{"policy":"ТТТ7074325696","name":"Кочин Виталий Николаевич","phone":"+7 (983) 308-51-48","date":"27.02.2026","amount":"4750"},{"policy":"ТТТ7074657939","name":"Акимов Сергей Николаевич","phone":"+7 (953) 773-59-18","date":"27.02.2026","amount":"5100"},{"policy":"ТТТ7074692245","name":"Верещагин Сергей Дмитриевич","phone":"+7 (983) 304-24-07","date":"27.02.2026","amount":"7900"},{"policy":"ТТТ7074595944","name":"Султанова Ирина Павловна","phone":"+7 (953) 867-64-89","date":"27.02.2026","amount":"5770"},{"policy":"ТТТ7072898144","name":"Сиваченко Игорь Викторович","phone":"+7 (961) 220-32-05","date":"28.02.2026","amount":"2500.26"},{"policy":"ТТТ7074469864","name":"Горюнов Николай Трофимович","phone":"+7 (913) 452-11-22","date":"28.02.2026","amount":"5240"},{"policy":"ТТТ7074530890","name":"Сакерин Владимир Сергеевич","phone":"+7 (913) 470-28-24","date":"28.02.2026","amount":"3200"},{"policy":"ТТТ7074719278","name":"Сазыкин Александр Анатольевич","phone":"+7 (999) 468-90-71","date":"28.02.2026","amount":"3700"},{"policy":"ТТТ7074724146","name":"Малинин Эдуард Владимирович","phone":"+7 (913) 008-47-38","date":"28.02.2026","amount":"4500"},{"policy":"ТТТ7074399902","name":"Носенко Владимир Владимирович","phone":"+7 (913) 013-11-02","date":"28.02.2026","amount":"6340"},{"policy":"ТТТ7073884848","name":"Труфанов Сергей Михайлович","phone":"+7 (913) 719-62-53","date":"01.03.2026","amount":"3300"},{"policy":"ТТТ7074326694","name":"Бабенецкий Игорь Викторович","phone":"+7 (923) 157-40-16","date":"01.03.2026","amount":"4121"},{"policy":"ТТТ7074382127","name":"Линников Алексей Васильевич","phone":"+7 (383) 652-24-10","date":"01.03.2026","amount":"3320"},{"policy":"ТТТ7081237003","name":"Строев Вадим Анатольевич","phone":"+7 (913) 069-44-70","date":"01.03.2026","amount":"1986.51"},{"policy":"ТТТ7074780294","name":"Пресняков Сергей Сергеевич","phone":"+7 (983) 318-24-75","date":"01.03.2026","amount":"5810"},{"policy":"ТТТ7074779208","name":"Логачёв Михаил Иванович","phone":"+7 (968) 174-18-52","date":"02.03.2026","amount":"6200"},{"policy":"ТТТ7074779282","name":"Новиков Роман Евгеньевич","phone":"+7 (962) 654-39-58","date":"02.03.2026","amount":"3650"},{"policy":"ТТТ7074779329","name":"Афанасьев Алексей Александрович","phone":"+7 (983) 126-02-72","date":"02.03.2026","amount":"5550"},{"policy":"ТТТ7074779556","name":"Яковлев Алексей Владимирович","phone":"+7 (952) 939-07-84","date":"02.03.2026","amount":"3450"},{"policy":"ТТТ7090617532","name":"Писарев Василий Валерьевич","phone":"+7 (913) 711-90-29","date":"02.03.2026","amount":"2844.46"},{"policy":"ТТТ7074660456","name":"Хмельков Николай Павлович","phone":"+7 (903) 901-62-73","date":"03.03.2026","amount":"5150"},{"policy":"ТТТ7074672079","name":"Токарчук Олег Валентинович","phone":"+7 (961) 225-83-27","date":"03.03.2026","amount":"4100"},{"policy":"ТТТ7074722671","name":"Иванов Сергей Владимирович","phone":"+7 (913) 480-46-94","date":"03.03.2026","amount":"3500"},{"policy":"ТТТ7074841535","name":"Горин Борис Александрович","phone":"+7 (913) 473-68-37","date":"03.03.2026","amount":"6590"},{"policy":"ТТТ7087308735","name":"Салдина Елена Валентиновна","phone":"+7 (901) 450-64-45","date":"03.03.2026","amount":"7203.03"},{"policy":"ТТТ7074609980","name":"Тендентникова Алла Дмитриевна","phone":"+7 (983) 132-92-76","date":"04.03.2026","amount":"3900"},{"policy":"ТТТ7075029708","name":"Зайцев Александр Григорьевич","phone":"+7 (983) 318-04-88","date":"05.03.2026","amount":"2000"},{"policy":"ТТТ7077556004","name":"Баранов Александр Михайлович","phone":"+7 (983) 120-94-96","date":"05.03.2026","amount":"3617.06"},{"policy":"ТТТ7074909041","name":"Зайцев Александр Николаевич","phone":"+7 (993) 023-29-75","date":"05.03.2026","amount":"4100"},{"policy":"ТТТ7074962054","name":"Баранов Александр Михайлович","phone":"+7 (983) 120-94-96","date":"05.03.2026","amount":"3500"},{"policy":"ТТТ7074963112","name":"Мовшев Александр Николаевич","phone":"+7 (953) 763-12-17","date":"05.03.2026","amount":"3500"},{"policy":"ТТТ7075028127","name":"Андреев Алексей Алексеевич","phone":"+7 (952) 943-00-45","date":"06.03.2026","amount":"5700"},{"policy":"ТТТ7075030465","name":"Усенова Жаннара Юрьевна","phone":"+7 (962) 842-00-05","date":"06.03.2026","amount":"4050"},{"policy":"ТТТ7075045167","name":"Высоцкий Николай Николаевич","phone":"+7 (913) 899-90-02","date":"06.03.2026","amount":"5050"},{"policy":"ТТТ7072352064","name":"Люшаков Василий Николаевич","phone":"+7 (913) 201-54-58","date":"07.03.2026","amount":"4220"},{"policy":"ТТТ7074897828","name":"Тимофеев Евгений Геннадьевич","phone":"+7 (961) 876-19-88","date":"07.03.2026","amount":"7960"},{"policy":"ТТТ7075089586","name":"Симбаев Жагавай Ромазанович","phone":"+7 (953) 777-84-02","date":"07.03.2026","amount":"4400"},{"policy":"ТТТ7075093053","name":"Фадеев Евгений Владимирович","phone":"+7 (913) 202-51-22","date":"07.03.2026","amount":"4100"},{"policy":"ТТТ7080564728","name":"Молочный Александр Геннадьевич","phone":"+7 (952) 945-98-51","date":"09.03.2026","amount":"21420.33"},{"policy":"ТТТ7075089051","name":"Шаломанов Николай Васильевич","phone":"+7 (913) 452-62-79","date":"09.03.2026","amount":"4200"},{"policy":"ТТТ7075244647","name":"Кузнецов Виктор Иванович","phone":"+7 (983) 130-38-48","date":"11.03.2026","amount":"3580"},{"policy":"ТТТ7074978523","name":"Павлов Александр Александрович","phone":"+7 (913) 625-66-31","date":"12.03.2026","amount":"2700"},{"policy":"ТТТ7075322881","name":"Левченко Николай Николаевич","phone":"+7 (913) 785-68-91","date":"12.03.2026","amount":"4700"},{"policy":"ТТТ7075323152","name":"Серегина Наталья Васильевна","phone":"+7 (913) 398-13-03","date":"13.03.2026","amount":"6350"},{"policy":"ТТТ7075330112","name":"Синявский Николай Герасимович","phone":"+7 (903) 049-13-75","date":"13.03.2026","amount":"4600"},{"policy":"ТТТ7075438565","name":"Иванушкин Вячеслав Викторович","phone":"+7 (905) 930-39-12","date":"13.03.2026","amount":"2600"},{"policy":"ТТТ7075433733","name":"Левченко Сергей Владимирович","phone":"+7 (913) 894-82-70","date":"14.03.2026","amount":"6700"},{"policy":"ТТТ7075090820","name":"Орехова Ольга Федоровна","phone":"+7 (919) 787-85-19","date":"14.03.2026","amount":"3450"},{"policy":"ТТТ7075246281","name":"Артемченко Николай Евдокимович","phone":"+7 (903) 934-95-93","date":"14.03.2026","amount":"4000"},{"policy":"ТТТ7075491725","name":"Нечаев Анатолий Федорович","phone":"+7 (833) 503-77-91","date":"14.03.2026","amount":"3770"},{"policy":"ТТТ7074913062","name":"Артемченко Александр Иванович","phone":"+7 (913) 926-23-69","date":"15.03.2026","amount":"2750"},{"policy":"ТТТ7075562911","name":"Шендра Алексей Владимирович","phone":"+7 (913) 731-70-04","date":"15.03.2026","amount":"7302.35"},{"policy":"ТТТ7078126897","name":"Шендра Алексей Владимирович","phone":"+7 (913) 731-70-04","date":"15.03.2026","amount":"4624.9"},{"policy":"ТТТ7075561317","name":"Адеев Виктор Викторович","phone":"+7 (913) 472-04-76","date":"15.03.2026","amount":"3450"},{"policy":"ТТТ7075563036","name":"Хаданович Михаил Юрьевич","phone":"+7 (913) 777-76-18","date":"15.03.2026","amount":"5950"},{"policy":"ТТТ7075563195","name":"Шибаева Анастасия Валерьевна","phone":"+7 (913) 955-79-08","date":"15.03.2026","amount":"5000"},{"policy":"ТТТ7075567817","name":"Евсюкова Бакыт Смагуловна","phone":"+7 (961) 225-22-81","date":"15.03.2026","amount":"5450"},{"policy":"ТТТ7075490504","name":"Кожемякин Николай Анатольевич","phone":"+7 (913) 013-10-71","date":"15.03.2026","amount":"5990"},{"policy":"ТТТ7075561196","name":"Яковлев Дмитрий Александрович","phone":"+7 (913) 376-92-51","date":"16.03.2026","amount":"3750"},{"policy":"ТТТ7075196043","name":"Евтушенко Наталья Сергеевна","phone":"+7 (913) 205-81-84","date":"16.03.2026","amount":"4200"},{"policy":"ТТТ7075445124","name":"Прохоренко Петр Антонович","phone":"+7 (913) 927-82-85","date":"17.03.2026","amount":"3200"},{"policy":"ТТТ7075510873","name":"Сочивкин Валентин Васильевич","phone":"+7 (913) 780-40-60","date":"17.03.2026","amount":"3900"},{"policy":"ТТТ7075706931","name":"Переберин Александр Евгеньевич","phone":"+7 (913) 932-00-66","date":"18.03.2026","amount":"3350"},{"policy":"ТТТ7075767292","name":"Павлов Юрий Николаевич","phone":"+7 (913) 763-32-67","date":"19.03.2026","amount":"3400"},{"policy":"ТТТ7075787957","name":"Ахременко Александр Александрович","phone":"+7 (983) 123-24-42","date":"19.03.2026","amount":"6260"},{"policy":"ТТТ7075793953","name":"Данилюк Владимир Александрович","phone":"+7 (923) 127-43-62","date":"19.03.2026","amount":"3880"},{"policy":"ТТТ7077665030","name":"Ахременко Александр Александрович","phone":"+7 (983) 123-24-42","date":"19.03.2026","amount":"3910.2"},{"policy":"ТТТ7075028180","name":"Назаренко Сергей Николаевич","phone":"+7 (913) 388-45-17","date":"20.03.2026","amount":"3900"},{"policy":"ТТТ7075028551","name":"Алеников Борис Николаевич","phone":"+7 (953) 802-87-64","date":"20.03.2026","amount":"2900"},{"policy":"ТТТ7078413802","name":"Саенко Виталий Александрович","phone":"+7 (952) 907-60-38","date":"21.03.2026","amount":"2466.29"},{"policy":"ТТТ7075416748","name":"Ирхин Радамир Александрович","phone":"+7 (913) 714-25-58","date":"21.03.2026","amount":"4250"},{"policy":"ТТТ7075837931","name":"Бардаков Алексей Алексеевич","phone":"+7 (913) 933-74-27","date":"21.03.2026","amount":"3750"},{"policy":"ТТТ7075914971","name":"Саенко Виталий Александрович","phone":"+7 (952) 907-60-38","date":"21.03.2026","amount":"3500"},{"policy":"ТТТ7075942860","name":"Шаклеин Владимир Анатольевич","phone":"+7 (913) 748-23-37","date":"21.03.2026","amount":"3700"},{"policy":"ТТТ7075947168","name":"Прокопьев Виктор Геннадьевич","phone":"+7 (913) 776-36-53","date":"21.03.2026","amount":"3000"},{"policy":"ТТТ7075782389","name":"Саньков Андрей Николаевич","phone":"+7 (913) 456-12-38","date":"22.03.2026","amount":"7280"},{"policy":"ТТТ7075979271","name":"Бутенко Петр Викторович","phone":"+7 (913) 473-47-35","date":"22.03.2026","amount":"5550"},{"policy":"ТТТ7082303757","name":"Никитин Владимир Николаевич","phone":"+7 (913) 775-83-67","date":"23.03.2026","amount":"1656.04"},{"policy":"ТТТ7075800097","name":"Кан Александр Иванович","phone":"+7 (952) 910-17-12","date":"23.03.2026","amount":"4100"},{"policy":"ТТТ7075945842","name":"Прокопьев Виктор Геннадьевич","phone":"+7 (913) 776-36-53","date":"23.03.2026","amount":"4000"},{"policy":"ТТТ7075978510","name":"Павлова Галина Петровна","phone":"+7 (913) 732-81-32","date":"23.03.2026","amount":"3500"},{"policy":"ТТТ7075491933","name":"Гамель Владимир Андреевич","phone":"+7 (913) 780-40-60","date":"25.03.2026","amount":"3200"},{"policy":"ТТТ7075767086","name":"Коляко Алексей Сергеевич","phone":"+7 (953) 763-77-10","date":"25.03.2026","amount":"3450"},{"policy":"ТТТ7075943884","name":"Колесников Евгений Валерьевич","phone":"+7 (913) 481-96-00","date":"25.03.2026","amount":"4800"},{"policy":"ТТТ7076096447","name":"Юрченко Сергей Васильевич","phone":"+7 (913) 921-38-48","date":"25.03.2026","amount":"5100"},{"policy":"ТТТ7075767497","name":"Ионин Евгений Борисович","phone":"+7 (913) 907-71-27","date":"26.03.2026","amount":"4400"},{"policy":"ТТТ7075838507","name":"Пожидаев Алексей Сергеевич","phone":"+7 (913) 377-16-71","date":"26.03.2026","amount":"3100"},{"policy":"ТТТ7076097223","name":"Дюжев Иван Иванович","phone":"+7 (939) 487-41-38","date":"26.03.2026","amount":"3200"},{"policy":"ТТТ7076098236","name":"Гаан Владимир Александрович","phone":"+7 (993) 002-65-68","date":"26.03.2026","amount":"4250"},{"policy":"ТТТ7076098580","name":"Гаан Владимир Александрович","phone":"+7 (993) 002-65-68","date":"26.03.2026","amount":"3600"},{"policy":"ТТТ7076113000","name":"Анищенко Илья Николаевич","phone":"+7 (952) 934-21-50","date":"26.03.2026","amount":"6280"},{"policy":"ТТТ7076198151","name":"Тевс Евгений Сергеевич","phone":"+7 (913) 463-91-01","date":"26.03.2026","amount":"3650"},{"policy":"ТТТ7076198612","name":"Ясинская Раиса Николаевна","phone":"+7 (913) 771-48-05","date":"26.03.2026","amount":"3200"},{"policy":"ТТТ7089595812","name":"Ковалев Александр Алексеевич","phone":"+7 (913) 394-13-91","date":"26.03.2026","amount":"2307.11"},{"policy":"ТТТ7074897118","name":"Тимофеев Евгений Геннадьевич","phone":"+7 (961) 876-19-88","date":"27.03.2026","amount":"5050"},{"policy":"ТТТ7076129111","name":"Додукалов Александр Владимирович","phone":"+7 (952) 944-18-61","date":"27.03.2026","amount":"9000"},{"policy":"ТТТ7076237815","name":"Максимов Дмитрий Сергеевич","phone":"+7 (999) 464-60-12","date":"27.03.2026","amount":"6750"},{"policy":"ТТТ7076240421","name":"Неустроев Владимир Яковлевич","phone":"+7 (952) 938-90-75","date":"27.03.2026","amount":"2850"},{"policy":"ТТТ7076131777","name":"Барсукова Наталья Викторовна","phone":"+7 (913) 899-59-09","date":"28.03.2026","amount":"4400"},{"policy":"ТТТ7075770888","name":"Иноземцев Евгений Викторович","phone":"+7 (913) 905-05-61","date":"28.03.2026","amount":"3570"},{"policy":"ТТТ7076126938","name":"Брекин Евгений Владимирович","phone":"+7 (913) 207-20-06","date":"28.03.2026","amount":"3550.09"},{"policy":"ТТТ7076170223","name":"Адамов Тюлюбай Капарович","phone":"+7 (913) 715-25-88","date":"28.03.2026","amount":"3180"},{"policy":"ТТТ7076307181","name":"Тимофеев Олег Геннадьевич","phone":"+7 (905) 932-14-80","date":"28.03.2026","amount":"4350"},{"policy":"ТТТ7076136412","name":"Скултецкая Татьяна Дмитриевна","phone":"+7 (913) 915-44-06","date":"29.03.2026","amount":"2950"},{"policy":"ТТТ7076239478","name":"Донис Виктор Александрович","phone":"+7 (951) 387-82-67","date":"29.03.2026","amount":"3800"},{"policy":"ТТТ7076241134","name":"Телятников Игорь Геннадьевич","phone":"+7 (923) 199-53-16","date":"29.03.2026","amount":"3200"},{"policy":"ТТТ7076366345","name":"Несоленов Александр Иванович","phone":"+7 (983) 312-73-64","date":"29.03.2026","amount":"4850"},{"policy":"ТТТ7076366934","name":"Константинова Елена Васильевна","phone":"+7 (913) 982-17-53","date":"29.03.2026","amount":"8000"},{"policy":"ТТТ7076366979","name":"Гуренко Евгений Михайлович","phone":"+7 (913) 452-61-93","date":"29.03.2026","amount":"6000"},{"policy":"ТТТ7076372660","name":"Миленин Борис Михайлович","phone":"+7 (913) 982-41-04","date":"29.03.2026","amount":"4250"},{"policy":"ТТТ7076375022","name":"Несоленов Александр Иванович","phone":"+7 (983) 312-73-64","date":"29.03.2026","amount":"4850"},{"policy":"1512Е118827-25","name":"Несоленов Александр Иванович","phone":"","date":"29.03.2026","amount":"1600"},{"policy":"ТТТ7076239316","name":"Пенно Владимир Альфридович","phone":"+7 (913) 459-50-07","date":"30.03.2026","amount":"2800"},{"policy":"ТТТ7075245980","name":"Тюрин Евгений Анатольевич","phone":"+7 (962) 834-03-83","date":"30.03.2026","amount":"4800"},{"policy":"ТТТ7075854169","name":"Герте Сергей Иванович","phone":"+7 (913) 777-54-22","date":"30.03.2026","amount":"4100"},{"policy":"ТТТ7076239089","name":"Пенно Нина Николаевна","phone":"+7 (913) 459-50-07","date":"30.03.2026","amount":"3200"},{"policy":"ТТТ7076366445","name":"Демина Оксана Владимировна","phone":"+7 (993) 009-48-37","date":"30.03.2026","amount":"6500"},{"policy":"ТТТ7074966060","name":"Ковальчук Николай Иванович","phone":"+7 (383) 504-66-97","date":"31.03.2026","amount":"2000"},{"policy":"ТТТ7075801173","name":"Кан Александр Иванович","phone":"+7 (952) 910-17-12","date":"31.03.2026","amount":"2800"},{"policy":"ТТТ7076204509","name":"Замлынный Андрей Владимирович","phone":"+7 (953) 802-87-74","date":"31.03.2026","amount":"4200"},{"policy":"ТТТ7076436152","name":"Качанов Юрий Геннадьевич","phone":"+7 (913) 582-40-22","date":"31.03.2026","amount":"4370"}];
+
+// --- STATE ---
+let statuses = {};
+try { statuses = JSON.parse(localStorage.getItem('clientStatuses') || '{}'); } catch(e){}
+let currentView = 'cards';
+let sortField = 'date', sortDir = 1;
+let currentPage = 1;
+const PER_PAGE = 20;
+let activeUrgent = null;
+let lastResults = [];
+
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+
+function parseDate(s) {
+  if(!s) return null;
+  const p = s.split('.');
+  if(p.length !== 3 || p[2].length !== 4) return null;
+  const d = new Date(+p[2], +p[1]-1, +p[0]);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function daysUntil(dateStr) {
+  const d = parseDate(dateStr);
+  if(!d) return null;
+  return Math.ceil((d - TODAY) / 86400000);
+}
+
+function daysBadge(days) {
+  if(days === null) return '';
+  if(days < 0) return `<span class="days-badge days-past">просрочен ${Math.abs(days)}д</span>`;
+  if(days === 0) return `<span class="days-badge days-today">⚡ сегодня</span>`;
+  if(days <= 7) return `<span class="days-badge days-soon">${days} дн</span>`;
+  return `<span class="days-badge days-ok">${days} дн</span>`;
+}
+
+function digits(s) { return s ? s.replace(/\D/g,'') : ''; }
+
+function updateUrgentCounts() {
+  let t=0, w=0, m=0;
+  DATA.forEach(c => {
+    const d = daysUntil(c.date);
+    if(d===0) t++;
+    if(d!==null && d>=0 && d<=7) w++;
+    if(d!==null && d>=0 && d<=30) m++;
+  });
+  document.getElementById('cnt-today').textContent = t;
+  document.getElementById('cnt-week').textContent = w;
+  document.getElementById('cnt-month').textContent = m;
+  document.getElementById('cnt-all').textContent = DATA.length;
+  document.getElementById('total-count').textContent = DATA.length;
+}
+
+function urgentFilter(type) {
+  if(activeUrgent === type) {
+    activeUrgent = null;
+    document.querySelectorAll('.urgent-btn').forEach(b=>b.classList.remove('active'));
+  } else {
+    activeUrgent = type;
+    document.querySelectorAll('.urgent-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('ub-'+type).classList.add('active');
+    ['s-policy','s-name','s-phone','s-date-from','s-date-to'].forEach(id=>document.getElementById(id).value='');
+  }
+  resetPage(); search();
+}
+
+function getFilteredData() {
+  const sPolicy = document.getElementById('s-policy').value.trim().toLowerCase();
+  const sName   = document.getElementById('s-name').value.trim().toLowerCase();
+  const sPhone  = digits(document.getElementById('s-phone').value);
+  const sFrom   = parseDate(document.getElementById('s-date-from').value.trim());
+  const sTo     = parseDate(document.getElementById('s-date-to').value.trim());
+
+  let res = DATA.filter(c => {
+    if(activeUrgent) {
+      const d = daysUntil(c.date);
+      if(activeUrgent==='today' && d!==0) return false;
+      if(activeUrgent==='week'  && (d===null||d<0||d>7)) return false;
+      if(activeUrgent==='month' && (d===null||d<0||d>30)) return false;
+    }
+    if(sPolicy && !c.policy.toLowerCase().includes(sPolicy)) return false;
+    if(sName   && !c.name.toLowerCase().includes(sName)) return false;
+    if(sPhone) {
+      const cd = digits(c.phone);
+      if(!cd.includes(sPhone)) return false;
+    }
+    const cd = parseDate(c.date);
+    if(sFrom && cd && cd < sFrom) return false;
+    if(sTo   && cd && cd > sTo)   return false;
+    return true;
+  });
+
+  res.sort((a,b) => {
+    if(sortField==='date') {
+      const da=parseDate(a.date), db=parseDate(b.date);
+      if(!da&&!db) return 0; if(!da) return 1; if(!db) return -1;
+      return (da-db)*sortDir;
+    }
+    if(sortField==='name') return a.name.localeCompare(b.name,'ru')*sortDir;
+    if(sortField==='amount') return (parseFloat(a.amount)-parseFloat(b.amount))*sortDir;
+    if(sortField==='days') {
+      const da=daysUntil(a.date), db=daysUntil(b.date);
+      if(da===null&&db===null) return 0; if(da===null) return 1; if(db===null) return -1;
+      return (da-db)*sortDir;
+    }
+    return 0;
+  });
+  return res;
+}
+
+function search() {
+  const hasQuery = ['s-policy','s-name','s-phone','s-date-from','s-date-to'].some(id=>document.getElementById(id).value.trim()) || activeUrgent;
+  lastResults = hasQuery ? getFilteredData() : [];
+
+  const done = Object.values(statuses).filter(v=>v==='done').length;
+  const call = Object.values(statuses).filter(v=>v==='callback').length;
+  document.getElementById('done-count').textContent = done;
+  document.getElementById('call-count').textContent = call;
+
+  if(!hasQuery) {
+    document.getElementById('results').innerHTML='';
+    document.getElementById('pagination').innerHTML='';
+    document.getElementById('results-label').textContent='▸ ВВЕДИТЕ ПАРАМЕТР ИЛИ ВЫБЕРИТЕ ФИЛЬТР';
+    document.getElementById('found-count').textContent='0';
+    document.getElementById('sum-found').textContent='—';
+    return;
+  }
+
+  document.getElementById('found-count').textContent = lastResults.length;
+  if(lastResults.length > 0) {
+    const total = lastResults.reduce((s,c)=>s+parseFloat(c.amount||0),0);
+    document.getElementById('sum-found').textContent = total.toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2});
+  } else {
+    document.getElementById('sum-found').textContent='—';
+  }
+  document.getElementById('results-label').textContent = `▸ РЕЗУЛЬТАТЫ · ${lastResults.length} записей`;
+  renderPage();
+}
+
+function hi(text, q) {
+  if(!q || !text) return text||'';
+  const rx = new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  return text.replace(rx,'<span class="highlight">$1</span>');
+}
+
+function renderPage() {
+  const total = lastResults.length;
+  const pages = Math.ceil(total / PER_PAGE) || 1;
+  if(currentPage > pages) currentPage = 1;
+  const start = (currentPage-1)*PER_PAGE;
+  const chunk = lastResults.slice(start, start+PER_PAGE);
+
+  const sPolicy = document.getElementById('s-policy').value.trim();
+  const sName   = document.getElementById('s-name').value.trim();
+  const sPhone  = document.getElementById('s-phone').value.trim();
+
+  const resultsEl = document.getElementById('results');
+
+  if(total === 0) {
+    resultsEl.className='';
+    resultsEl.innerHTML=`<div class="empty-state"><div class="empty-icon">🔭</div><div class="empty-title">Объекты не обнаружены</div><div style="font-size:13px">Попробуйте изменить параметры поиска</div></div>`;
+    document.getElementById('pagination').innerHTML='';
+    return;
+  }
+
+  if(currentView === 'cards') {
+    resultsEl.className='results-grid';
+    resultsEl.innerHTML = chunk.map((c,i) => {
+      const days = daysUntil(c.date);
+      const st = statuses[c.policy]||'';
+      const raw = digits(c.phone);
+      const phoneActions = c.phone ? `
+        <a href="tel:+${raw}" class="action-btn btn-call" title="Позвонить">📞</a>
+        <a href="https://t.me/+${raw}" target="_blank" class="action-btn btn-tg" title="Telegram">✈️</a>
+        <button class="action-btn btn-copy" onclick="copyPhone('${c.phone.replace(/'/g,'')}')" title="Копировать">⎘</button>` : '';
+      return `<div class="client-card${st?' status-'+st:''}" style="animation-delay:${Math.min(i*.04,.4)}s">
+        <div class="card-top">
+          <div class="client-name">${hi(c.name,sName)}</div>
+          <div class="policy-badge">${hi(c.policy,sPolicy)}</div>
+        </div>
+        <div class="card-info">
+          <div class="info-row"><div class="info-icon icon-phone">📞</div>
+            <div class="info-content"><div class="info-label">Телефон</div>
+              <div class="phone-row">
+                <span class="phone-text">${c.phone ? hi(c.phone,sPhone) : '—'}</span>
+                <div class="action-btns">${phoneActions}</div>
+              </div>
+            </div>
+          </div>
+          <div class="info-row"><div class="info-icon icon-date">📅</div>
+            <div class="info-content"><div class="info-label">Дата окончания</div>
+              <div class="info-value">${c.date}${daysBadge(days)}</div>
+            </div>
+          </div>
+          <div class="info-row"><div class="info-icon icon-amount">💰</div>
+            <div class="info-content"><div class="info-label">Сумма</div>
+              <div class="amount-value">${parseFloat(c.amount).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2})} ₽</div>
+            </div>
+          </div>
+        </div>
+        <div class="status-row">
+          <button class="status-btn sb-done${st==='done'?' active':''}" onclick="setStatus('${c.policy}','done')">✓ Обработан</button>
+          <button class="status-btn sb-call${st==='callback'?' active':''}" onclick="setStatus('${c.policy}','callback')">📞 Перезвонить</button>
+        </div>
+      </div>`;
+    }).join('');
+  } else {
+    resultsEl.className='';
+    const sa = (f) => sortField===f ? (sortDir===1?'↑':'↓') : '↕';
+    resultsEl.innerHTML = `<div class="tbl-wrap"><table class="results-table">
+      <thead><tr>
+        <th onclick="setSort('name')" class="${sortField==='name'?'sorted':''}">ФИО ${sa('name')}</th>
+        <th>Полис</th>
+        <th>Телефон</th>
+        <th onclick="setSort('date')" class="${sortField==='date'?'sorted':''}">Дата ${sa('date')}</th>
+        <th onclick="setSort('days')" class="${sortField==='days'?'sorted':''}">Дней ${sa('days')}</th>
+        <th onclick="setSort('amount')" class="${sortField==='amount'?'sorted':''}">Сумма ₽ ${sa('amount')}</th>
+        <th>Связь</th>
+        <th>Статус</th>
+      </tr></thead>
+      <tbody>${chunk.map(c=>{
+        const days=daysUntil(c.date);
+        const st=statuses[c.policy]||'';
+        const raw=digits(c.phone);
+        const acts=c.phone?`<a href="tel:+${raw}" class="action-btn btn-call" title="Звонок">📞</a>
+          <a href="https://t.me/+${raw}" target="_blank" class="action-btn btn-tg" title="Telegram">✈️</a>
+          <button class="action-btn btn-copy" onclick="copyPhone('${c.phone.replace(/'/g,'')}')" title="Копировать">⎘</button>`:'—';
+        return `<tr class="${st?'status-'+st:''}">
+          <td class="t-name">${hi(c.name,sName)}</td>
+          <td class="t-policy">${hi(c.policy,sPolicy)}</td>
+          <td class="t-phone">${c.phone?hi(c.phone,sPhone):'—'}</td>
+          <td style="white-space:nowrap">${c.date}</td>
+          <td>${daysBadge(days)}</td>
+          <td class="t-amount">${parseFloat(c.amount).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2})}</td>
+          <td><div class="t-actions">${acts}</div></td>
+          <td><div style="display:flex;gap:4px">
+            <button class="ts-btn ts-done${st==='done'?' active':''}" onclick="setStatus('${c.policy}','done')">✓</button>
+            <button class="ts-btn ts-call${st==='callback'?' active':''}" onclick="setStatus('${c.policy}','callback')">📞</button>
+          </div></td>
+        </tr>`;
+      }).join('')}</tbody></table></div>`;
+  }
+
+  // Pagination
+  const pag = document.getElementById('pagination');
+  if(pages <= 1){ pag.innerHTML=''; return; }
+  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+  for(let p=1;p<=pages;p++){
+    if(pages>8 && Math.abs(p-currentPage)>2 && p!==1 && p!==pages){
+      if(p===currentPage-3||p===currentPage+3) html+=`<span class="page-info">…</span>`;
+      continue;
+    }
+    html+=`<button class="page-btn${p===currentPage?' active':''}" onclick="goPage(${p})">${p}</button>`;
+  }
+  html+=`<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>›</button>`;
+  html+=`<span class="page-info">${start+1}–${Math.min(start+PER_PAGE,total)} из ${total}</span>`;
+  pag.innerHTML = html;
+}
+
+function goPage(p){ currentPage=p; renderPage(); window.scrollTo({top:200,behavior:'smooth'}); }
+function resetPage(){ currentPage=1; }
+
+function setSort(f) {
+  if(sortField===f){ sortDir*=-1; } else { sortField=f; sortDir=1; }
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sb-'+f).classList.add('active');
+  const def={date:'↑',name:'↑',amount:'↓',days:'↑'};
+  ['date','name','amount','days'].forEach(k=>{
+    document.getElementById('arr-'+k).textContent = sortField===k?(sortDir===1?'↑':'↓'):def[k];
+  });
+  resetPage(); search();
+}
+
+function setView(v) {
+  currentView=v;
+  document.getElementById('vt-cards').classList.toggle('active',v==='cards');
+  document.getElementById('vt-table').classList.toggle('active',v==='table');
+  renderPage();
+}
+
+function setStatus(policy, status) {
+  if(statuses[policy]===status){ delete statuses[policy]; }
+  else { statuses[policy]=status; }
+  try { localStorage.setItem('clientStatuses',JSON.stringify(statuses)); } catch(e){}
+  search();
+}
+
+function copyPhone(phone) {
+  navigator.clipboard.writeText(phone).catch(()=>{}).then(()=>toast('📋 Телефон скопирован'));
+}
+
+function toast(msg) {
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); },1800);
+}
+
+function clearAll() {
+  ['s-policy','s-name','s-phone','s-date-from','s-date-to'].forEach(id=>document.getElementById(id).value='');
+  activeUrgent=null;
+  document.querySelectorAll('.urgent-btn').forEach(b=>b.classList.remove('active'));
+  resetPage(); search();
+}
+
+function exportFound() {
+  if(!lastResults.length){ toast('Нет данных для экспорта'); return; }
+  const rows=[['Номер полиса','ФИО','Телефон','Дата окончания','Сумма','Статус']];
+  lastResults.forEach(c=>rows.push([c.policy,c.name,c.phone,c.date,c.amount,statuses[c.policy]||'']));
+  const csv=rows.map(r=>r.map(v=>`"${(v+'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='клиенты_астра.csv'; a.click();
+  toast('✅ CSV сохранён');
+}
+
+// Starfield
+const canvas=document.getElementById('stars-canvas'),ctx=canvas.getContext('2d');
+let stars=[];
+function resizeC(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+function initS(){ stars=[]; for(let i=0;i<220;i++) stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.4+.2,a:Math.random(),sp:Math.random()*.3+.05,tw:Math.random()*Math.PI*2}); }
+function drawS(){ ctx.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{ s.tw+=s.sp*.02; const al=s.a*(.4+.6*Math.sin(s.tw)); ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=`rgba(200,240,255,${al})`; ctx.fill(); }); requestAnimationFrame(drawS); }
+window.addEventListener('resize',()=>{ resizeC(); initS(); });
+resizeC(); initS(); drawS();
+
+// Init
+updateUrgentCounts();
+setSort('date');
+</script>
+</body>
+</html>
